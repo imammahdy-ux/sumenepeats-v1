@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sumenep.Eats | Portal Kuliner Real-time</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #fcfcfc; 
+            scroll-behavior: smooth; 
+            color: #1a1a1a;
+        }
+
+        .gradient-text { 
+            background: linear-gradient(90deg, #ea580c, #f59e0b); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+        
+        /* Status Badges */
+        .status-open { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .status-closed { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        
+        /* Glassmorphism Effect */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ea580c; }
+    </style>
+</head>
+<body class="relative">
+
+    <nav class="glass-nav fixed w-full z-50 border-b border-gray-100">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-extrabold tracking-tighter gradient-text">SUMENEP.EATS</a>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#explore" class="text-sm font-bold text-gray-600 hover:text-orange-500 transition">Menu Kuliner</a>
+                <a href="#" class="text-sm font-bold text-gray-600 hover:text-orange-500 transition">Tentang</a>
+                <span id="current-time" class="text-xs font-mono bg-gray-100 px-4 py-1.5 rounded-full text-gray-500 border border-gray-200"></span>
+            </div>
+
+            <button id="mobile-btn" class="md:hidden text-gray-700 focus:outline-none p-2 rounded-lg bg-gray-50">
+                <i class="fas fa-bars text-xl" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden bg-white border-b border-gray-100 md:hidden absolute w-full shadow-lg">
+            <div class="flex flex-col px-6 py-6 space-y-4">
+                <a href="#explore" class="text-base font-bold text-gray-700">Menu Kuliner</a>
+                <a href="#" class="text-base font-bold text-gray-700">Tentang</a>
+                <div class="pt-4 border-t border-gray-100">
+                    <span id="current-time-mobile" class="text-xs font-mono text-gray-400"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-40 pb-20 px-6 text-center overflow-hidden">
+        <div class="absolute inset-0 z-0 flex justify-center items-center opacity-30 pointer-events-none">
+            <div class="w-[600px] h-[600px] bg-orange-200 rounded-full blur-[120px] absolute top-[-150px] left-[-100px]"></div>
+            <div class="w-[500px] h-[500px] bg-yellow-200 rounded-full blur-[100px] absolute bottom-[-100px] right-[-100px]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <span class="inline-block py-1.5 px-5 rounded-full bg-orange-50 text-orange-600 border border-orange-100 text-[10px] font-black tracking-widest mb-6 uppercase">
+                Kuliner Madura Asli
+            </span>
+            
+            <h1 class="text-5xl md:text-7xl font-extrabold text-gray-900 mb-6 leading-[1.1] tracking-tight">
+                Temukan <span class="gradient-text">Rasa Otentik</span> di Sumenep
+            </h1>
+            
+            <p class="text-xl text-gray-800 font-bold mb-3 italic">"Kan kakananna reng Sumenep"</p>
+            <p class="text-gray-500 mb-12 max-w-xl mx-auto leading-relaxed text-sm md:text-base">
+                Portal informasi kuliner real-time. Cek status buka tempat makan favoritmu sebelum berangkat.
+            </p>
+
+            <div class="flex items-center bg-white border border-gray-200 p-2 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 max-w-2xl mx-auto group focus-within:border-orange-300 focus-within:ring-4 focus-within:ring-orange-50">
+                <div class="pl-4 text-gray-400 group-focus-within:text-orange-500">
+                    <i class="fas fa-search"></i>
+                </div>
+                <input type="text" placeholder="Cari soto, kaldu, rujak, atau camilan..." class="w-full bg-transparent outline-none px-4 py-3 text-sm text-gray-700">
+                <button class="bg-gray-900 text-white px-8 py-3.5 rounded-xl text-sm font-bold hover:bg-orange-600 transition-all active:scale-95">Cari</button>
+            </div>
+
+            <div class="flex flex-wrap justify-center items-center gap-3 mt-8">
+                <button class="px-5 py-2 bg-white border border-gray-100 text-gray-500 rounded-full text-xs font-bold hover:border-orange-500 hover:text-orange-500 transition shadow-sm">Sarapan</button>
+                <button class="px-5 py-2 bg-white border border-gray-100 text-gray-500 rounded-full text-xs font-bold hover:border-orange-500 hover:text-orange-500 transition shadow-sm">Makan Siang</button>
+                <button class="px-5 py-2 bg-white border border-gray-100 text-gray-500 rounded-full text-xs font-bold hover:border-orange-500 hover:text-orange-500 transition shadow-sm">Kuliner Malam</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="explore" class="container mx-auto px-6 py-16">
+        <div class="flex items-center justify-between mb-12">
+            <div>
+                <h2 class="text-3xl font-extrabold text-gray-900">Rekomendasi Terpopuler</h2>
+                <div class="h-1.5 w-20 bg-orange-500 rounded-full mt-2"></div>
+            </div>
+            <div class="hidden md:block text-gray-400 text-sm font-medium">Menampilkan 6 destinasi</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            
+            <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:border-orange-100 transition-all duration-500 group">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg" data-open="6" data-close="14"></div>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold">Campor Legendaris</h3>
+                        <div class="flex items-center px-2 py-1 bg-yellow-50 rounded-lg">
+                            <i class="fas fa-star text-yellow-400 mr-1 text-xs"></i><span class="text-xs font-black">4.8</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-400 text-[11px] mb-5 font-bold space-x-4">
+                        <span><i class="far fa-clock mr-1 text-orange-500"></i> 06:00 - 14:00</span>
+                        <span><i class="fas fa-tag mr-1 text-green-500"></i> Rp 15.000</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed line-clamp-2">Paling pas dinikmati untuk sarapan. Stok sangat terbatas setiap harinya!</p>
+                    <div class="flex gap-3">
+                        <button class="flex-[3] py-3.5 bg-gray-900 text-white rounded-2xl font-bold text-xs hover:bg-orange-600 transition shadow-lg shadow-gray-200">Buka Maps</button>
+                        <button onclick="openReview('Campor Legendaris')" class="flex-1 py-3.5 border border-gray-200 text-gray-700 rounded-2xl font-bold text-xs hover:bg-gray-50 transition"><i class="far fa-comment-dots text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:border-orange-100 transition-all duration-500 group">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg" data-open="8" data-close="21"></div>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold">Kaldu Kokot Abas</h3>
+                        <div class="flex items-center px-2 py-1 bg-yellow-50 rounded-lg">
+                            <i class="fas fa-star text-yellow-400 mr-1 text-xs"></i><span class="text-xs font-black">4.9</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-400 text-[11px] mb-5 font-bold space-x-4">
+                        <span><i class="far fa-clock mr-1 text-orange-500"></i> 08:00 - 21:00</span>
+                        <span><i class="fas fa-tag mr-1 text-green-500"></i> Rp 35.000</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed line-clamp-2">Tulang sapi dengan sumsum yang kaya rasa. Nyaman untuk makan keluarga.</p>
+                    <div class="flex gap-3">
+                        <button class="flex-[3] py-3.5 bg-gray-900 text-white rounded-2xl font-bold text-xs hover:bg-orange-600 transition shadow-lg shadow-gray-200">Buka Maps</button>
+                        <button onclick="openReview('Kaldu Kokot Abas')" class="flex-1 py-3.5 border border-gray-200 text-gray-700 rounded-2xl font-bold text-xs hover:bg-gray-50 transition"><i class="far fa-comment-dots text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:border-orange-100 transition-all duration-500 group">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg" data-open="10" data-close="17"></div>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold">Rujak Selingkuh</h3>
+                        <div class="flex items-center px-2 py-1 bg-yellow-50 rounded-lg">
+                            <i class="fas fa-star text-yellow-400 mr-1 text-xs"></i><span class="text-xs font-black">4.6</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-400 text-[11px] mb-5 font-bold space-x-4">
+                        <span><i class="far fa-clock mr-1 text-orange-500"></i> 10:00 - 17:00</span>
+                        <span><i class="fas fa-tag mr-1 text-green-500"></i> Rp 15.000</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed line-clamp-2">Perpaduan unik rujak Madura dan kuah soto yang menyegarkan di siang hari.</p>
+                    <div class="flex gap-3">
+                        <button class="flex-[3] py-3.5 bg-gray-900 text-white rounded-2xl font-bold text-xs hover:bg-orange-600 transition shadow-lg shadow-gray-200">Buka Maps</button>
+                        <button onclick="openReview('Rujak Selingkuh')" class="flex-1 py-3.5 border border-gray-200 text-gray-700 rounded-2xl font-bold text-xs hover:bg-gray-50 transition"><i class="far fa-comment-dots text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:border-orange-100 transition-all duration-500 group">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg" data-open="5" data-close="10"></div>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold">Apen Manis Parsanga</h3>
+                        <div class="flex items-center px-2 py-1 bg-yellow-50 rounded-lg">
+                            <i class="fas fa-star text-yellow-400 mr-1 text-xs"></i><span class="text-xs font-black">4.7</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-400 text-[11px] mb-5 font-bold space-x-4">
+                        <span><i class="far fa-clock mr-1 text-orange-500"></i> 05:00 - 10:00</span>
+                        <span><i class="fas fa-tag mr-1 text-green-500"></i> Rp 5.000</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed line-clamp-2">Camilan tradisional pagi hari dengan siraman kuah gula aren yang legit.</p>
+                    <div class="flex gap-3">
+                        <button class="flex-[3] py-3.5 bg-gray-900 text-white rounded-2xl font-bold text-xs hover:bg-orange-600 transition shadow-lg shadow-gray-200">Buka Maps</button>
+                        <button onclick="openReview('Apen Manis Parsanga')" class="flex-1 py-3.5 border border-gray-200 text-gray-700 rounded-2xl font-bold text-xs hover:bg-gray-50 transition"><i class="far fa-comment-dots text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:border-orange-100 transition-all duration-500 group">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg" data-open="7" data-close="22"></div>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold">Soto Sumenep Mami</h3>
+                        <div class="flex items-center px-2 py-1 bg-yellow-50 rounded-lg">
+                            <i class="fas fa-star text-yellow-400 mr-1 text-xs"></i><span class="text-xs font-black">4.9</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-400 text-[11px] mb-5 font-bold space-x-4">
+                        <span><i class="far fa-clock mr-1 text-orange-500"></i> 07:00 - 22:00</span>
+                        <span><i class="fas fa-tag mr-1 text-green-500"></i> Rp 20.000</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed line-clamp-2">Kuah kental kaya rempah dengan taburan singkong goreng renyah di atasnya.</p>
+                    <div class="flex gap-3">
+                        <button class="flex-[3] py-3.5 bg-gray-900 text-white rounded-2xl font-bold text-xs hover:bg-orange-600 transition shadow-lg shadow-gray-200">Buka Maps</button>
+                        <button onclick="openReview('Soto Sumenep Mami')" class="flex-1 py-3.5 border border-gray-200 text-gray-700 rounded-2xl font-bold text-xs hover:bg-gray-50 transition"><i class="far fa-comment-dots text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:border-orange-100 transition-all duration-500 group">
+                <div class="relative h-56 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                    <div class="status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg" data-open="16" data-close="23"></div>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xl font-bold">Nasi Romie Malam</h3>
+                        <div class="flex items-center px-2 py-1 bg-yellow-50 rounded-lg">
+                            <i class="fas fa-star text-yellow-400 mr-1 text-xs"></i><span class="text-xs font-black">4.5</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-400 text-[11px] mb-5 font-bold space-x-4">
+                        <span><i class="far fa-clock mr-1 text-orange-500"></i> 16:00 - 23:00</span>
+                        <span><i class="fas fa-tag mr-1 text-green-500"></i> Rp 12.000</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed line-clamp-2">Sajian nasi campur malam hari yang khas untuk mengisi perut saat begadang.</p>
+                    <div class="flex gap-3">
+                        <button class="flex-[3] py-3.5 bg-gray-900 text-white rounded-2xl font-bold text-xs hover:bg-orange-600 transition shadow-lg shadow-gray-200">Buka Maps</button>
+                        <button onclick="openReview('Nasi Romie Malam')" class="flex-1 py-3.5 border border-gray-200 text-gray-700 rounded-2xl font-bold text-xs hover:bg-gray-50 transition"><i class="far fa-comment-dots text-lg"></i></button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div id="review-modal" class="fixed inset-0 z-[60] bg-gray-900/60 backdrop-blur-sm hidden flex justify-center items-center px-4">
+        <div class="bg-white rounded-[2.5rem] w-full max-w-md p-10 border border-gray-100 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-6">
+                <button onclick="closeReview()" class="h-10 w-10 flex items-center justify-center bg-gray-50 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-50 transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-black text-gray-900">Beri Ulasan</h3>
+                <p id="review-target" class="text-orange-500 font-bold text-sm mt-1 uppercase tracking-widest"></p>
+            </div>
+            
+            <form onsubmit="submitReview(event)" class="space-y-4">
+                <div class="flex justify-center space-x-3 text-3xl text-gray-200 cursor-pointer mb-6" id="star-rating">
+                    <i class="fas fa-star hover:text-yellow-400 transition" data-val="1"></i>
+                    <i class="fas fa-star hover:text-yellow-400 transition" data-val="2"></i>
+                    <i class="fas fa-star hover:text-yellow-400 transition" data-val="3"></i>
+                    <i class="fas fa-star hover:text-yellow-400 transition" data-val="4"></i>
+                    <i class="fas fa-star hover:text-yellow-400 transition" data-val="5"></i>
+                </div>
+                
+                <input type="text" placeholder="Nama Lengkap" class="w-full px-6 py-4 rounded-2xl border border-gray-100 bg-gray-50 text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-orange-200 transition-all" required>
+                
+                <textarea placeholder="Ceritakan pengalamanmu..." rows="4" class="w-full px-6 py-4 rounded-2xl border border-gray-100 bg-gray-50 text-sm focus:outline-none focus:ring-4 focus:ring-orange-50 focus:border-orange-200 transition-all resize-none" required></textarea>
+                
+                <button type="submit" class="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all transform active:scale-95 shadow-xl shadow-gray-200">
+                    Kirim Ulasan Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="py-20 bg-gray-50 border-t border-gray-100 mt-20">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-xl font-black gradient-text mb-4">SUMENEP.EATS</h2>
+            <p class="text-gray-400 text-xs mb-8 max-w-sm mx-auto">Mempromosikan kekayaan kuliner warisan leluhur Kabupaten Sumenep dengan sentuhan teknologi digital.</p>
+            <div class="flex justify-center space-x-6 text-gray-300 mb-10">
+                <a href="#" class="hover:text-orange-500 transition"><i class="fab fa-instagram text-xl"></i></a>
+                <a href="#" class="hover:text-orange-500 transition"><i class="fab fa-facebook text-xl"></i></a>
+                <a href="#" class="hover:text-orange-500 transition"><i class="fab fa-whatsapp text-xl"></i></a>
+            </div>
+            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">© 2026 Developed for <span class="text-gray-900">Mamtech Excellence</span></p>
+        </div>
+    </footer>
+
+    <script>
+        // Logika Toggle Menu Mobile (Hamburger)
+        const btn = document.getElementById('mobile-btn');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            // Ganti icon bars jadi x saat terbuka
+            if(menu.classList.contains('hidden')) {
+                icon.classList.replace('fa-times', 'fa-bars');
+            } else {
+                icon.classList.replace('fa-bars', 'fa-times');
+            }
+        });
+
+        // Tutup menu mobile saat klik link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+                icon.classList.replace('fa-times', 'fa-bars');
+            });
+        });
+
+        // Logika Status Jam Real-time & Status Warung
+        function checkStatus() {
+            const now = new Date();
+            const hour = now.getHours();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            document.getElementById('current-time').innerText = "WIB: " + timeStr;
+            document.getElementById('current-time-mobile').innerText = "Waktu Sekarang: " + timeStr + " WIB";
+
+            const badges = document.querySelectorAll('.status-badge');
+            badges.forEach(badge => {
+                const openH = parseInt(badge.getAttribute('data-open'));
+                const closeH = parseInt(badge.getAttribute('data-close'));
+
+                if(hour >= openH && hour < closeH) {
+                    badge.innerText = "Buka Sekarang"; 
+                    badge.className = "status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg status-open";
+                } else {
+                    badge.innerText = "Tutup • Buka Jam " + (openH < 10 ? '0'+openH : openH) + ":00"; 
+                    badge.className = "status-badge absolute top-5 left-5 px-4 py-1.5 rounded-full text-[10px] font-black uppercase shadow-lg status-closed";
+                }
+            });
+        }
+
+        // Modal Review
+        const modal = document.getElementById('review-modal');
+        function openReview(name) {
+            document.getElementById('review-target').innerText = name;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Stop scroll
+        }
+        function closeReview() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto'; // Re-enable scroll
+        }
+
+        // Star Rating Interactivity
+        const stars = document.querySelectorAll('#star-rating i');
+        stars.forEach((star, idx) => {
+            star.addEventListener('click', () => {
+                stars.forEach((s, i) => {
+                    if(i <= idx) {
+                        s.classList.replace('text-gray-200', 'text-yellow-400');
+                    } else {
+                        s.classList.replace('text-yellow-400', 'text-gray-200');
+                    }
+                });
+            });
+        });
+
+        function submitReview(e) {
+            e.preventDefault();
+            alert('Mantap! Ulasan kamu sudah terkirim dan akan segera muncul.');
+            closeReview();
+            e.target.reset();
+        }
+
+        // Init
+        checkStatus();
+        setInterval(checkStatus, 30000); // Update tiap 30 detik
+    </script>
+</body>
+</html>
